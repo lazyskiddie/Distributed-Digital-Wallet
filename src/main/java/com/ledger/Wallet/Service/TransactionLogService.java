@@ -1,9 +1,10 @@
-package com.ledger.Wallet;
+package com.ledger.Wallet.Service;
 
+import com.ledger.Wallet.Repository.TransactionLogRepository;
+import com.ledger.Wallet.Model.TransactionLog;
 import com.ledger.Wallet.dto.TransferRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -12,8 +13,8 @@ public class TransactionLogService {
 
     private final TransactionLogRepository transactionLogRepository;
 
-    // Own transaction so the audit row survives even if the transfer rolls back.
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Joins the transfer transaction for SUCCESS; for FAILED it is called after rollback and gets its own.
+    @Transactional
     public void record(TransferRequest request, String ref, String status) {
         transactionLogRepository.save(TransactionLog.builder()
                 .transactionReference(ref)
